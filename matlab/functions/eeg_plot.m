@@ -1,11 +1,11 @@
 %% Plotting EEG from dataBase (BIDS) 
 
-function eeg_plot(myDataPath, subjects, channels, event, timeframe)
+function eeg_plot(eegdata, subjects, channels, event, timeframe)
 
  % INPUTS:
-%   myDataPath:   Path to the data directory containing patient files and dataBase.
+%   eegdata:      The dataBase.mat file composed with diagFND01_loadEEGdata.m
 %   subjects:     Specifies the subjects to include in analysis as a numeric array 
-%                 (e.g., 1 or [1, 3, 5]).
+%                 (e.g., 1 or [1, 3, 5] or [1:5]).
 %                 Default: All subjects in dataBase.
 %   channels:     Cell array of selected EEG channels to plot (e.g., {'Fp1', 'C4', 'P8'}).
 %                 Default: All channels.
@@ -18,18 +18,15 @@ function eeg_plot(myDataPath, subjects, channels, event, timeframe)
  % OUTPUT:
 %   A single figure per subject displaying the EEG plots for the selected channels and/or events.
 
-% Load the dataBase.mat composed with diagFND01_loadEEGdata.m via the diagFND_personalDataPath.m 
-load(fullfile(myDataPath.proj_diroutput,'dataBase.mat'));
 
 % Get selected data based on the subjects in the input 
 if isempty(subjects)
-    subjects = 1:length(dataBase);
+    subjects = 1:length(eegdata);
 end
-selected_data = dataBase(subjects);
 
 % Plot for every subject in a individual figure
-for subj = 1:length(selected_data)
-    subject = dataBase(subj);
+for subj = 1:length(subjects)
+    subject = eegdata(subjects(subj));
     eeg_data = subject.data; 
     Fs = subject.eeg_header.Fs; 
     [~, nSamples] = size(eeg_data); 
