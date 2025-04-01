@@ -3,7 +3,8 @@
 function eeg_plot(eegdata, subjects, channels, event, timeframe)
 
  % INPUTS:
-%   eegdata:      The dataBase.mat file composed with diagFND01_loadEEGdata.m
+%   eegdata:      The dataBase.mat file composed with diagFND01_loadEEGdata.m, 
+%                 use to load: load(fullfile(myDataPath.proj_diroutput,'dataBase.mat'));
 %   subjects:     Specifies the subjects to include in analysis as a numeric array 
 %                 (e.g., 1 or [1, 3, 5] or [1:5]).
 %                 Default: All subjects in dataBase.
@@ -18,6 +19,11 @@ function eeg_plot(eegdata, subjects, channels, event, timeframe)
  % OUTPUT:
 %   A single figure per subject displaying the EEG plots for the selected channels and/or events.
 
+% Set default empty arrays for missing inputs 
+    if nargin < 5, timeframe = []; end
+    if nargin < 4, event = []; end
+    if nargin < 3, channels = []; end
+    if nargin < 2, subjects = []; end
 
 % Get selected data based on the subjects in the input 
 if isempty(subjects)
@@ -61,28 +67,35 @@ for subj = 1:length(subjects)
     
     % Plotting the results with on the rows the channels and in column the
     % (possible) selected events. 
-    figure(subj);   
+    figure(subj);
     hold on;
+    num_channels = length(selected_channels);
+    offset = max(abs(eeg_data(:))) * 0.8; %
+    margin = offset * 2; 
+    scale_factor = 8; 
+    
+    for ev = 1:num_events
+        subplot(1, num_events, ev); 
+        hold on;
         for ch = 1:num_channels
             sel_ch = selected_channels(ch);
-            for ev = 1:num_events
-                subplot(num_channels, num_events, (ch-1)*num_events + ev);
-                x = event_samples{1, ev};
-                    time = x / Fs;
-                y = eeg_data(sel_ch, x);
-                plot(time, y);
-                xlabel('Time (s)');
-                ylabel(channels{ch});
-                xlim tight
-                grid on;
-                zoom on;
-                pan on;
-                if ~isempty(event)
-                    title(sprintf('Event %d', ev));
-                end
-            end
+            x = event_samples{1, ev};
+            time = x / Fs;
+            y = eeg_data(sel_ch, x) * scale_factor - ch * offset; 
+            plot(time, y, 'k'); 
+            text(time(1), -ch * offset, channels{ch}, 'FontSize', 10, 'FontWeight', 'bold', 'VerticalAlignment', 'bottom');
         end
-    sgtitle(sprintf('EEG %s %s', subject.sub_label, event)); 
+        ylabel('EEG Channels');
+        xlabel('Time (s)');
+        title(sprintf('Event %d', ev));
+        grid on;
+        axis tight;
+        ylim([-num_channels * offset - margin, margin]); 
+        set(gca, 'YTick', []); 
+        hold off;
+    end
+    
+    sgtitle(sprintf('EEG %s %s', subject.sub_label, event));
     hold off;
 end
 
