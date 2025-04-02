@@ -45,8 +45,7 @@ for subj = 1:length(subjects)
     num_channels = length(selected_channels); % y length 
     
     % Get the selected range(s) of time, the timeframe vector only works if there are
-    % no events selected. 
-    events = subject.tb_events;  
+    % no events selected.  
     if isempty(event)
         if isempty(timeframe)
             num_events = 1;
@@ -56,6 +55,7 @@ for subj = 1:length(subjects)
             event_samples{1} = (timeframe(1)*Fs):(timeframe(2)*Fs);
         end
     else   
+        events = subject.tb_events; 
         selected_events = events(strcmp(events.trial_type, event), :); 
         event_samples = [];
         num_events = 0;
@@ -72,7 +72,7 @@ for subj = 1:length(subjects)
     num_channels = length(selected_channels);
     offset = max(abs(eeg_data(:))) * 0.8; %
     margin = offset * 2; 
-    scale_factor = 8; 
+    scale_factor = 2; 
     
     for ev = 1:num_events
         subplot(1, num_events, ev); 
