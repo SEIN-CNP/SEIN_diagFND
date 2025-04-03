@@ -1,6 +1,6 @@
 %% Selecting channel(s) and specific timeframes or events 
 
-function eeg_select = eeg_dataselect(eegdata, channels, event, timeframe)
+function dataselect = eeg_dataselect(eegdata, channels, event, timeframe)
 
  % INPUTS:
 %   eegdata:      The dataBase.mat file composed with diagFND01_loadEEGdata.m, 
@@ -49,7 +49,7 @@ subjects = 1:length(eegdata);
 selected_data = eegdata(subjects);
 
 % eeg_table_data = cell(length(selected_data), 2); % Start with sub_label and tb_channels
-eeg_select = struct([]);
+dataselect = struct([]);
 
 for subj = 1:length(selected_data)
     subject = eegdata(subj);
@@ -113,7 +113,7 @@ for subj = 1:length(selected_data)
     end
 
     % Store the event array in the main struct
-    eeg_select(subj).sub_event = subj_array;
+    dataselect(subj).sub_event = subj_array;
 end
 
 end
