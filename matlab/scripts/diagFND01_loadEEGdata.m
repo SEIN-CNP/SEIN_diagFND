@@ -22,12 +22,12 @@ clear matlabFolder RepoPath rootPath
 subjFolders = dir(myDataPath.proj_dirinput);
 idx_subjects = contains({subjFolders(:).name},'sub-');
 subjects = {subjFolders(idx_subjects).name};
-string = [repmat('%s, ',1,size(subjects,2)-1),'%s'];
+string = [repmat('[%s], ',1,size(subjects,2)-1),'[%s]'];
 
 % select one or multiple subjects
 % e.g. [sub-VR01] or [sub-Vr01],[sub-Vr02],[sub-Vr03]. 
 % The latter is subdivided into 3 subjects based on the usage of [ and ]
-cfg.sub_labelsTmp = input(sprintf(['Select one or more of these subjects: [',string,']: \n'],subjects{:}),'s');
+cfg.sub_labelsTmp = input(sprintf(['Select one or more of these subjects: ',string,': \n'],subjects{:}),'s');
 if contains(cfg.sub_labelsTmp,{'[',']'})
     cfg.sub_labels = extractBetween(cfg.sub_labelsTmp,'[',']');
 end
@@ -35,7 +35,7 @@ end
 % check scans.tsv of each subject whether eyesclosed is present in one of
 % the files
 nCount = 1; useSubj = cell(1); useFile = cell(1);
-for nSubj = 1 % 1:size(cfg,1)
+for nSubj = 1:size(cfg.sub_labels,1)
     scans_tsv = read_tsv(fullfile(myDataPath.proj_dirinput,cfg.sub_labels{nSubj},'eeg',...
     [cfg.sub_labels{nSubj},'_scans.tsv']));
 
