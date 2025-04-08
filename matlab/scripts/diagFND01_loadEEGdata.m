@@ -58,11 +58,13 @@ cfg.useFile = useFile;
 % housekeeping
 clear idx_subjects idxFile nCount nSubj scans scans_tsv string subjects subjFolders useFile useSubj
 
-%% load ECoGs with SPES from selected subject(s)
+%% Load EEGs with eyes open/closed from selected subject(s)
 
 dataBase = load_EEGdata(myDataPath,cfg);
 
 save(fullfile(myDataPath.proj_diroutput,'dataBase.mat'),"dataBase")
+
+fprintf('%s is saved.\n ', fullfile(myDataPath.proj_diroutput,'dataBase.mat'))
 
 %% good luck with writing first analysis :)
 

@@ -5,11 +5,33 @@
 %   - dataBase      {1xSubjects struct}
 %   - myDataPath    {1x1 struct} 
 
+clear
+close all
+clc
+
+% add current path from folder which contains this script
+rootPath = matlab.desktop.editor.getActiveFilename;
+RepoPath = fileparts(rootPath);
+matlabFolder = strfind(RepoPath,'matlab');
+addpath(genpath(RepoPath(1:matlabFolder+6)));
+
+% set other paths and get paths where data is collected and where
+% derivatives will be saved
+myDataPath = diagFND_personalDataPath();
+
+% housekeeping
+clear matlabFolder RepoPath rootPath 
+
 %% Selecting the data for analysis 
-eegdata = dataBase; 
+
+if exist(fullfile(myDataPath.proj_diroutput,'dataBase.mat'),"file")
+    load(fullfile(myDataPath.proj_diroutput,'dataBase.mat'));
+else
+    error('First run diagFND01_loadEEGdata.m to select patients and save dataBase.mat.')
+end
 
 % We choose all channels and the events with eyes closed. 
-data_select = eeg_dataselect(eegdata, [], 'eyes closed');
+data_select = eeg_dataselect(dataBase, [], 'eyes closed');
 
 %% Performing frequency analysis 
 % Initialize a struct to store the results 
@@ -23,7 +45,9 @@ for subj = 1:num_subjects
     for evt = 1:num_events
         data = data_select(subj).sub_event(evt);
         % Getting the mean alpha power per second per channel per event 
-        result = eeg_freqanalysis(data, 'alpha', 'meanpower');
+        powerband = 'alpha';
+
+        result = eeg_freqanalysis(data, powerband, 'meanpower');
         subj_results(evt).results = result; 
     end
     result_analysis(subj).sub_label = data_select(subj).sub_event(evt).sub_label; 
@@ -35,9 +59,9 @@ end
 % statical analysis, so it is important to have those toolbox installed in Matlab.
 
 % (1) Combine the groups to 3 datasets 
-groups = {{'group1_FND_data', 1:2},   % FND patients: subjects 1-2
-          {'group2_syn_data', 3},     % Syncope patients: subject 3
-          {'group3_epi_data', 4}};    % Epilepsy patients: subject 4
+groups = {{'group1_FND_data', 1:2}, ...  % FND patients: subjects 1-2
+          {'group2_syn_data', 3}, ...    % Syncope patients: subject 3
+          {'group3_epi_data', 4}};   % Epilepsy patients: subject 4
 % Iterate over groups and subjects
 for g = 1:length(groups)
     group_data = groups{g}{1};    % Group data variable name
@@ -75,8 +99,8 @@ cfg.showoutline = 'yes'; % Show the outline of the head
 
 figure(1)
 ft_topoplotER(cfg, data);
-title('Relative alpha band power, FND vs Syncope')
+title(sprintf('Relative %s band power, FND vs Syncope',powerband))
 figure(2)
 ft_topoplotER(cfg, data1);
-title('Relative alpha band power, FND vs Epilepsy')
+title(sprintf('Relative %s band power, FND vs Epilepsy',powerband))
 
