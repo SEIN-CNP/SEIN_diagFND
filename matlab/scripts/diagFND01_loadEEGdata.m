@@ -4,6 +4,7 @@ clear
 close all
 clc
 
+
 % add current path from folder which contains this script
 rootPath = matlab.desktop.editor.getActiveFilename;
 RepoPath = fileparts(rootPath);
@@ -27,6 +28,7 @@ string = [repmat('%s, ',1,size(subjects,2)-1),'%s'];
 % select one or multiple subjects
 % e.g. [sub-VR01] or [sub-Vr01],[sub-Vr02],[sub-Vr03]. 
 % The latter is subdivided into 3 subjects based on the usage of [ and ]
+
 cfg.sub_labelsTmp = input(sprintf(['Select one or more of these subjects: [',string,']: \n'],subjects{:}),'s');
 if contains(cfg.sub_labelsTmp,{'[',']'})
     cfg.sub_labels = extractBetween(cfg.sub_labelsTmp,'[',']');
@@ -35,7 +37,7 @@ end
 % check scans.tsv of each subject whether eyesclosed is present in one of
 % the files
 nCount = 1; useSubj = cell(1); useFile = cell(1);
-for nSubj = 1 % 1:size(cfg,1)
+for nSubj = 1:size(cfg.sub_labels, 1)
     scans_tsv = read_tsv(fullfile(myDataPath.proj_dirinput,cfg.sub_labels{nSubj},'eeg',...
     [cfg.sub_labels{nSubj},'_scans.tsv']));
 
@@ -62,9 +64,13 @@ clear idx_subjects idxFile nCount nSubj scans scans_tsv string subjects subjFold
 
 dataBase = load_EEGdata(myDataPath,cfg);
 
-save(fullfile(myDataPath.proj_diroutput,'dataBase.mat'),"dataBase")
+save(fullfile(myDataPath.proj_diroutput,'dataBase.mat'),"dataBase", '-v7.3')
 
 fprintf('%s is saved.\n ', fullfile(myDataPath.proj_diroutput,'dataBase.mat'))
+
+%% All subjects selecting input
+% [sub-Vr01], [sub-knfDb00001], [sub-knfDb00002], [sub-knfDb00003], [sub-knfDb00004], [sub-knfDb00005], [sub-knfDb00006], [sub-knfDb00007], [sub-knfDb00008], [sub-knfDb00009], [sub-knfDb00010]
+
 
 %% good luck with writing first analysis :)
 

@@ -3,7 +3,7 @@
 function outcome = eeg_freqanalysis(metadata, frequency, option)
 
  % INPUTS:
-%   data:       The pathway to the array containing the eegdata of a
+%   metadata:   The pathway to the array containing the eegdata of a
 %               specific subject and/or event. This needs to be set before
 %               running the function: 
 %                >> Directly after loading: load(fullfile(myDataPath.proj_diroutput,'dataBase.mat')),
@@ -21,8 +21,9 @@ function outcome = eeg_freqanalysis(metadata, frequency, option)
 %               custom freq   = e.g. [1 40] for 1-40 Hz. 
 %   option:     Different option for outputs of the frequency analysis:
 %               'totalpower'  = the total power per channel of the total timeframe
-%               'power/sec'   = for every channel per second the total power. 
+%               'power/sec'   = for every channel per second the mean power. 
 %               'meanpower'   = mean power per second per channel. 
+%               'freqband'    = EEG signal band filtered for selected frequency
 
  % OUTPUT:
 % Table with the outcomes. The rows are the channels in the data that is
@@ -33,27 +34,26 @@ function outcome = eeg_freqanalysis(metadata, frequency, option)
 % Getting the fixed values
 eegdata = metadata.data;
 Fs = metadata.eeg_header.Fs;
-channels = 1:length(metadata.ch);
 num_channels = length(metadata.ch);
 
 % Choosing the frequency band for analysis
 if ischar(frequency) || isstring(frequency)
     switch frequency
-        case 'alpha'
-            freq_band = [8 12];
-            window_length = Fs * 0.5;
-        case 'beta'
-            freq_band = [13 30];
-            window_length = Fs * 0.5;
-        case 'gamma'
-            freq_band = [30 100];
-            window_length = Fs * 0.1;
         case 'delta'
-            freq_band = [0.5 4];
+            freq_band = [1 4];
             window_length = Fs * 2;
         case 'theta'
             freq_band = [4 7];
             window_length = Fs * 2; 
+        case 'alpha'
+            freq_band = [8 12];
+            window_length = Fs * 0.5;
+        case 'sigma'
+            freq_band = [12 16];
+            window_length = Fs * 0.5;
+        case 'beta'
+            freq_band = [13 30];
+            window_length = Fs * 0.5;
         otherwise 
             error('Invalid band name. Use: alpha, beta, gamma, delta or theta.');
     end
@@ -64,31 +64,32 @@ else
     error('Invalid frequency input. Provide a band name or a numeric range.');
 end
 
-% Filter the frequency band 
+% Filter the selected frequency band 
 outcome = [];
+[b, a] = butter(4, freq_band/(Fs/2), 'bandpass');
+eeg_filt = filtfilt(b, a, eegdata);
 
+% Performing the STFT
 for ch = 1:num_channels
-    [b, a] = butter(4, freq_band/(Fs/2), 'bandpass');
-    eeg_filt = filtfilt(b, a, eegdata(ch,:));
-    
-    % Performing the STFT
     overlap = round(0.5 * window_length);
     nfft = 2^nextpow2(window_length);
-    [s, f, t] = stft(eeg_filt, Fs, ...
+    [s, f, t] = stft(eeg_filt(ch,:), Fs, ...
                     'Window', hann(window_length), ...
                     'OverlapLength', overlap, ...
                     'FFTLength', nfft);
-
+    
     % Further analysis based on the option given
     freq_idx = (f >= freq_band(1) & f <= freq_band(2));  
     switch option
+        case 'freqband'
+            outcome(ch,:) = eeg_filt(ch,:);
         case 'totalpower'
             % Sum of total power across the frequency band 
             if isempty(outcome)
                 outcome = zeros(num_channels, 1);  
             end
             outcome(ch) = sum(sum(abs(s(freq_idx, :)).^2, 1)); 
-
+    
         case 'power/sec'
             % The (mean) power per second over the entire timeframe
             num_seconds = ceil(max(t));  
@@ -116,8 +117,11 @@ for ch = 1:num_channels
             end
             outcome(ch, :) = mean(power_sec);  % Mean power per second for each channel
         otherwise 
-            error('Invalid option. Use: totalpower, meanpower, or power/sec.');
+            error('Invalid option. Use: freqband, totalpower, meanpower, or power/sec.');
     end
 end
 
-end 
+end
+
+
+
