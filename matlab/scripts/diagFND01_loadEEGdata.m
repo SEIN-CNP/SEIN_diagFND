@@ -23,7 +23,7 @@ clear matlabFolder RepoPath rootPath
 subjFolders = dir(myDataPath.proj_dirinput);
 idx_subjects = contains({subjFolders(:).name},'sub-');
 subjects = {subjFolders(idx_subjects).name};
-string = [repmat('%s, ',1,size(subjects,2)-1),'%s'];
+string = [repmat('[%s], ',1,size(subjects,2)-1),'[%s]'];
 
 % select one or multiple subjects
 % e.g. [sub-VR01] or [sub-Vr01],[sub-Vr02],[sub-Vr03]. 
