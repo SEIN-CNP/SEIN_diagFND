@@ -85,13 +85,29 @@ for subj = 1:length(selected_data)
             event = {event}; 
         end
         num_events = 0;
+        hypervent_events = events(strcmp(events.trial_type, 'hyperventilation'), :);
         for evt = 1:length(event)
             selected_events = events(strcmp(events.trial_type, event{evt}), :); 
             for nEvt = 1:height(selected_events)
-                event_duration = selected_events.s_stop(nEvt) - selected_events.s_start(nEvt);
-                if event_duration >= eventtime * Fs
+                s_start = selected_events.s_start(nEvt);
+                s_stop = selected_events.s_stop(nEvt);
+                event_duration = s_stop - s_start; 
+                hypervent = strcmp(selected_events.trial_type{nEvt}, 'hyperventilation');
+                if ~hypervent 
+                    overlap = false; 
+                    for hv = 1:height(hypervent_events)
+                        hv_start = hypervent_events.s_start(hv);
+                        hv_stop = hypervent_events.s_stop(hv);
+                        if (hv_stop < s_stop && hv_start > s_start)
+                            overlap = true; 
+                            break; 
+                        end
+                    end
+                end
+
+                if ~overlap && event_duration >= eventtime * Fs
                     num_events = num_events + 1;
-                    event_samples{num_events} = selected_events.s_start(nEvt):selected_events.s_stop(nEvt); 
+                    event_samples{num_events} = s_start:s_stop; 
                     event_labels{num_events} = selected_events.trial_type(nEvt); 
                 end              
             end

@@ -50,7 +50,8 @@ for subj = 1:length(datastruct)
     
     % Collect the mean of all events for this subject
     comb_dataset = cat(2, subject_events.(dataset));  
-    subj_mean = mean(comb_dataset, 2);
+    comb_dataset = cell2mat(comb_dataset);
+    subj_mean = median(comb_dataset, 2);
 
     % Store in cell array with label
     group_data{end+1,1} = subj_mean;
@@ -65,7 +66,7 @@ for diag = 1:length(diag_labels)
     subject_group = group_data(subject_idx);
 
     all_subjects_matrix = cat(2, subject_group{:});  
-    group_mean{end+1,1} = mean(all_subjects_matrix, 2);
+    group_mean{end+1,1} = median(all_subjects_matrix, 2);
     group_mean_labels{end+1,1} = diag_label;
 end
 

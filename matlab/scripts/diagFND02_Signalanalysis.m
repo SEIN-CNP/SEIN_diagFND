@@ -60,39 +60,33 @@ clear data num_events num_subjects evt subj
 
 %% (3) Mean and relative power per group
 groupanalysis.(['subjmean_', powerband]) = eeg_grouppower(data_select, (['mean_', powerband]), 'mean');
-groupanalysis.(['groupmean_', powerband]) = eeg_grouppower(data_select, 'alpha_band', 'meangroup');
-groupanalysis.FNDepilepsy = eeg_grouppower(data_select, 'mean_alpha', 'relative', {{'FND', 'epilepsy'}});
-groupanalysis.FNDsyncope = eeg_grouppower(data_select, 'mean_alpha', 'relative', {{'FND', 'syncope'}});
+groupanalysis.(['groupmean_', powerband]) = eeg_grouppower(data_select, (['mean_', powerband]), 'meangroup');
+groupanalysis.FNDepilepsy = eeg_grouppower(data_select, (['mean_', powerband]), 'relative', {{'FND', 'epilepsy'}});
+groupanalysis.FNDsyncope = eeg_grouppower(data_select, (['mean_', powerband]), 'relative', {{'FND', 'syncope'}});
+groupanalysis.epilepsysyncope = eeg_grouppower(data_select, (['mean_', powerband]), 'relative', {{'epilepsy', 'syncope'}});
 
 %% (4) Performing Connectivity analysis 
-connectivity = [
-eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'seed-based', {'T8'});
-eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'seed-based', {'T8'});
-eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'seed-based', {'T8'});
+connectivityP10.AEC = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'AEC', {'P10'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'AEC', {'P10'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'AEC', {'P10'});
+];
+connectivityT8.AEC = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'AEC', {'T8'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'AEC', {'T8'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'AEC', {'T8'});
+];
+connectivityP10.corr = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'corr', {'P10'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'corr', {'P10'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'corr', {'P10'});
+];
+connectivityT8.corr = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'corr', {'T8'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'corr', {'T8'});
+eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'corr', {'T8'});
 ];
 
-%% PLotting the relative powers
-cfg = [];
-cfg.layout = 'EEG1010'; cfg.zlim = 'maxabs'; cfg.colorbar = 'yes'; 
-    % Relative power group 1 and 2
-    data = []; 
-    data.label = dataBase(1).ch(:, 1); 
-    data.avg = groupanalysis.FNDepilepsy{1, 2}    ; 
-    data.dimord = 'chan'; data.dimord = 'chan_time'; data.time = 1; 
-    % Relative power group 1 and 3
-    data1 = []; 
-    data1.label = dataBase(1).ch(:, 1); 
-    data1.avg = groupanalysis.FNDsyncope{1, 2}    ; 
-    data1.dimord = 'chan';  data1.dimord = 'chan_time';  data1.time = 1; 
-cfg.parameter = 'avg'; 
-cfg.showoutline = 'yes'; % Show the outline of the head
 
-figure(1)
-ft_topoplotER(cfg, data);
-title(sprintf('Relative %s band power, FND vs Epilepsy',powerband))
-figure(2)
-ft_topoplotER(cfg, data1);
-title(sprintf('Relative %s band power, FND vs Syncope',powerband))
 
-clear data data1 cfg
 
