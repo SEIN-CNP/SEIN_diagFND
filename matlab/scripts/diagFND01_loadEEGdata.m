@@ -64,9 +64,9 @@ clear idx_subjects idxFile nCount nSubj scans scans_tsv string subjects subjFold
 
 dataBase = load_EEGdata(myDataPath,cfg);
 
-save(fullfile(myDataPath.proj_diroutput,'dataBase.mat'),"dataBase", '-v7.3')
+save(fullfile(myDataPath.proj_diroutput,'dataBaseknfDb00010.mat'),"dataBase", '-v7.3')
 
-fprintf('%s is saved.\n ', fullfile(myDataPath.proj_diroutput,'dataBase.mat'))
+fprintf('%s is saved.\n ', fullfile(myDataPath.proj_diroutput,'dataBaseknfDb00010.mat'))
 
 %% All subjects selecting input
 % [sub-Vr01], [sub-knfDb00001], [sub-knfDb00002], [sub-knfDb00003], [sub-knfDb00004], [sub-knfDb00005], [sub-knfDb00006], [sub-knfDb00007], [sub-knfDb00008], [sub-knfDb00009], [sub-knfDb00010]

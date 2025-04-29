@@ -30,6 +30,10 @@ num_channels = size(datastruct(1).sub_event(1).data, 1);
 channel_labels = datastruct(1).sub_event(1).ch;  
 output = {};
 
+% group_mode = contains(option, 'group', 'IgnoreCase', true);
+all_connectivities = [];  
+
+
 for subj = 1:num_subjects
     events = datastruct(subj).sub_event;  
     
@@ -50,7 +54,7 @@ for subj = 1:num_subjects
             eegdata = events(evt).(dataset);
 
             switch option
-                case 'AEC'
+                case {'AEC', 'groupAEC'}
                     % Compute the amplitude envelopes
                     envelopes = abs(hilbert(double(eegdata)'))';  
                     seed_env = envelopes(seed_idx, :);
@@ -60,7 +64,7 @@ for subj = 1:num_subjects
                         event_connectivity(evt, ch) = corr(seed_env', envelopes(ch, :)');
                     end    
     
-                case 'corr'
+                case {'corr', 'groupcorr'}
                     % Find seed channel
                     seed_data = double(eegdata(seed_idx, :));
                     
@@ -71,30 +75,45 @@ for subj = 1:num_subjects
                     end
     
                 otherwise
-                    error('Unknown option: %s', option);
+                    error('Unknown option: %s, choose AEC, corr, groupAEC or groupcorr', option);
             end
         end
 
         median_connectivity = median(event_connectivity, 1);
 
-        % Set the labels in the output 
-        output{end + 1, 1} = subject_label;
-        output{end, 2} = diag_label;
+        if contains(option, 'group', 'IgnoreCase', true)
+            all_connectivities = [all_connectivities; median_connectivity];
+        else
+            % Set the labels in the output 
+            output{end + 1, 1} = subject_label;
+            output{end, 2} = diag_label;
+    
+            % Make a table for the connectivity 
+            connectivity_table = {};
+            row_idx = 1;
+            for ch = 1:num_channels
+                    connectivity_table{row_idx, 1} = channel_labels{seed_idx};
+                    connectivity_table{row_idx, 2} = channel_labels{ch};
+                    connectivity_table{row_idx, 3} = median_connectivity(ch);
+                    row_idx = row_idx + 1;
+            end
 
-        % Make a table for the connectivity 
-        connectivity_table = {};
-        row_idx = 1;
-        for ch = 1:num_channels
-                connectivity_table{row_idx, 1} = channel_labels{seed_idx};
-                connectivity_table{row_idx, 2} = channel_labels{ch};
-                connectivity_table{row_idx, 3} = median_connectivity(ch);
-                row_idx = row_idx + 1;
+            % Store the results in the output
+            output{end, 3} = connectivity_table;
         end
-
-        % Store the results in the output
-        output{end, 3} = connectivity_table;
     end
 end
+    % Group-level output
+    if ~isempty(all_connectivities)
+        group_median = median(all_connectivities, 1);
+        connectivity_table = {};
+        for ch = 1:num_channels
+            connectivity_table{ch, 1} = channel_labels{seed_idx};
+            connectivity_table{ch, 2} = channel_labels{ch};
+            connectivity_table{ch, 3} = group_median(ch);
+        end
+        output = connectivity_table;
+    end
 
 end
 

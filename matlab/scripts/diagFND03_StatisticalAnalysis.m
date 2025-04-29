@@ -5,9 +5,9 @@ stat_results = struct();
 %% (1) Mann Whitney U test, Connectivity 
 %% (1.1) Connectivity P10
 % Load for the connectivity
-P10connect_gr1 = connectivityP10.AEC(strcmp(connectivityP10.AEC(:,2), 'FND'), 3); 
-P10connect_gr2 = connectivityP10.AEC(strcmp(connectivityP10.AEC(:,2), 'epilepsy'), 3); 
-P10connect_gr3 = connectivityP10.AEC(strcmp(connectivityP10.AEC(:,2), 'syncope'), 3);
+P10connect_gr1 = connectivityP10.corr(strcmp(connectivityP10.corr(:,2), 'FND'), 3); 
+P10connect_gr2 = connectivityP10.corr(strcmp(connectivityP10.corr(:,2), 'epilepsy'), 3); 
+P10connect_gr3 = connectivityP10.corr(strcmp(connectivityP10.corr(:,2), 'syncope'), 3);
 
 num_P10connect_gr1 = length(P10connect_gr1);
 num_P10connect_gr2 = length(P10connect_gr2);
@@ -40,7 +40,7 @@ for ch = 1:num_channels
     U_statistic12_fnd_conn = stats12.ranksum - (num_P10connect_gr1*(num_P10connect_gr1+1))/2;
     U_statistic12_epi_conn = num_P10connect_gr1*num_P10connect_gr2 - U_statistic12_fnd_conn;
     % Store the results for each channel
-    stat_results.P10connectFNDvsEpi(ch).channel = connectivityP10.AEC{1,3}{ch,2};
+    stat_results.P10connectFNDvsEpi(ch).channel = connectivityP10.corr{1,3}{ch,2};
     stat_results.P10connectFNDvsEpi(ch).p_value = p_value12;
     stat_results.P10connectFNDvsEpi(ch).rank_sum_statistic = stats12.ranksum; 
     stat_results.P10connectFNDvsEpi(ch).U_statistic_FND = U_statistic12_fnd_conn; 
@@ -51,7 +51,7 @@ for ch = 1:num_channels
     U_statistic13_fnd_conn = stats13.ranksum - (num_P10connect_gr1*(num_P10connect_gr1+1))/2;
     U_statistic13_syn_conn = num_P10connect_gr1*num_P10connect_gr3 - U_statistic13_fnd_conn;
     % Store the results for each channel
-    stat_results.P10connectFNDvsSyn(ch).channel = connectivityP10.AEC{1,3}{ch,2};
+    stat_results.P10connectFNDvsSyn(ch).channel = connectivityP10.corr{1,3}{ch,2};
     stat_results.P10connectFNDvsSyn(ch).p_value = p_value13;
     stat_results.P10connectFNDvsSyn(ch).rank_sum_statistic = stats13.ranksum; 
     stat_results.P10connectFNDvsSyn(ch).U_statistic_FND = U_statistic13_fnd_conn; 
@@ -62,7 +62,7 @@ for ch = 1:num_channels
     U_statistic23_epi_conn = stats23.ranksum - (num_P10connect_gr2*(num_P10connect_gr2+1))/2;
     U_statistic23_syn_conn = num_P10connect_gr2*num_P10connect_gr3 - U_statistic23_epi_conn;
     % Store the results for each channel
-    stat_results.P10connectEpivsSyn(ch).channel = connectivityP10.AEC{1,3}{ch,2};
+    stat_results.P10connectEpivsSyn(ch).channel = connectivityP10.corr{1,3}{ch,2};
     stat_results.P10connectEpivsSyn(ch).p_value = p_value23;
     stat_results.P10connectEpivsSyn(ch).rank_sum_statistic = stats23.ranksum; 
     stat_results.P10connectEpivsSyn(ch).U_statistic_Epi = U_statistic23_epi_conn; 
@@ -74,9 +74,9 @@ clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12
 
 %% (1.2) Connectivity T8
 % Load for the connectivity
-T8connect_gr1 = connectivityT8.AEC(strcmp(connectivityT8.AEC(:,2), 'FND'), 3); 
-T8connect_gr2 = connectivityT8.AEC(strcmp(connectivityT8.AEC(:,2), 'epilepsy'), 3); 
-T8connect_gr3 = connectivityT8.AEC(strcmp(connectivityT8.AEC(:,2), 'syncope'), 3);
+T8connect_gr1 = connectivityT8.corr(strcmp(connectivityT8.corr(:,2), 'FND'), 3); 
+T8connect_gr2 = connectivityT8.corr(strcmp(connectivityT8.corr(:,2), 'epilepsy'), 3); 
+T8connect_gr3 = connectivityT8.corr(strcmp(connectivityT8.corr(:,2), 'syncope'), 3);
 
 num_T8connect_gr1 = length(T8connect_gr1);
 num_T8connect_gr2 = length(T8connect_gr2);
@@ -109,7 +109,7 @@ for ch = 1:num_channels
     U_statistic12_fnd_conn = stats12.ranksum - (num_T8connect_gr1*(num_T8connect_gr1+1))/2;
     U_statistic12_epi_conn = num_T8connect_gr1*num_T8connect_gr2 - U_statistic12_fnd_conn;
     % Store the results for each channel
-    stat_results.T8connectFNDvsEpi(ch).channel = connectivityT8.AEC{1,3}{ch,2};
+    stat_results.T8connectFNDvsEpi(ch).channel = connectivityT8.corr{1,3}{ch,2};
     stat_results.T8connectFNDvsEpi(ch).p_value = p_value12;
     stat_results.T8connectFNDvsEpi(ch).rank_sum_statistic = stats12.ranksum; 
     stat_results.T8connectFNDvsEpi(ch).U_statistic_FND = U_statistic12_fnd_conn; 
@@ -120,7 +120,7 @@ for ch = 1:num_channels
     U_statistic13_fnd_conn = stats13.ranksum - (num_T8connect_gr1*(num_T8connect_gr1+1))/2;
     U_statistic13_syn_conn = num_T8connect_gr1*num_T8connect_gr3 - U_statistic13_fnd_conn;
     % Store the results for each channel
-    stat_results.T8connectFNDvsSyn(ch).channel = connectivityT8.AEC{1,3}{ch,2};
+    stat_results.T8connectFNDvsSyn(ch).channel = connectivityT8.corr{1,3}{ch,2};
     stat_results.T8connectFNDvsSyn(ch).p_value = p_value13;
     stat_results.T8connectFNDvsSyn(ch).rank_sum_statistic = stats13.ranksum; 
     stat_results.T8connectFNDvsSyn(ch).U_statistic_FND = U_statistic13_fnd_conn; 
@@ -131,7 +131,7 @@ for ch = 1:num_channels
     U_statistic23_epi_conn = stats23.ranksum - (num_T8connect_gr2*(num_T8connect_gr2+1))/2;
     U_statistic23_syn_conn = num_T8connect_gr2*num_T8connect_gr3 - U_statistic23_epi_conn;
     % Store the results for each channel
-    stat_results.T8connectEpivsSyn(ch).channel = connectivityT8.AEC{1,3}{ch,2};
+    stat_results.T8connectEpivsSyn(ch).channel = connectivityT8.corr{1,3}{ch,2};
     stat_results.T8connectEpivsSyn(ch).p_value = p_value23;
     stat_results.T8connectEpivsSyn(ch).rank_sum_statistic = stats23.ranksum; 
     stat_results.T8connectEpivsSyn(ch).U_statistic_Epi = U_statistic23_epi_conn; 
@@ -212,7 +212,7 @@ clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12
 %% (3) Plot results for specific channel
 %% (3.1) Plot the alpha band activity
 % Name the channel you want the boxplot of 
-channel_name = {'T8', 'P10'};
+channel_name = 'P10';
 channel_index = find(strcmp(data_select(1).sub_event(1).ch, channel_name));
 if isempty(channel_index)
     error('Channel not found.');
@@ -242,47 +242,10 @@ title(sprintf('Distribution alphaband activity of %s - Mann-Whitney U Test', cha
 grid on
 hold off;
 
-%% (3.2) Plot the connectivity P10
-% Name the channel you want the boxplot of 
-channel_connect = {'Cz', 'C4', 'C3'};
-channel_table = connectivityP10.AEC{1,3};  
-
-for ch = 1:length(channel_connect)
-    channel_name = channel_connect(ch);
-    channel_index = find(strcmp(channel_table(:,2), channel_name));
-    if isempty(channel_index)
-        error('Channel not found.');
-    end
-    
-    channel_data_connect_gr1 = [];
-    channel_data_connect_gr2 = [];
-    channel_data_connect_gr3 = [];
-    for subj = 1:length(P10connect_gr1)
-        channel_data_connect_gr1 = [channel_data_connect_gr1; P10connect_gr1{subj,1}{channel_index,3}];  % For group 1
-    end
-    for subj = 1:length(P10connect_gr2)
-        channel_data_connect_gr2 = [channel_data_connect_gr2; P10connect_gr2{subj,1}{channel_index,3}];  % For group 2
-    end
-    for subj = 1:length(P10connect_gr3)
-        channel_data_connect_gr3 = [channel_data_connect_gr3; P10connect_gr3{subj,1}{channel_index,3}];  % For group 3
-    end
-    
-    figure;
-    hold on;
-    % Boxplot showing the distribution for both groups (set names in labels if relevant
-    boxplot([channel_data_connect_gr1; channel_data_connect_gr2; channel_data_connect_gr3], ...
-        [ones(num_P10connect_gr1, 1); 2*ones(num_P10connect_gr2, 1); 3*ones(num_P10connect_gr3, 1)], ...
-        'Labels', {'Group FND', 'Group Epilepsy', ' Group Syncope'}, 'Whisker', 1.5);
-    ylabel('Mean Alpha Frequency');
-    title(sprintf('Distribution alphaband connectivity of P10-%s - Mann-Whitney U Test', channel_connect{ch}));
-    grid on
-    hold off;
-end
-
 %% (3.2) Plot the connectivity T8
 % Name the channel you want the boxplot of 
-channel_connect = {'Cz', 'C4', 'C3'};
-channel_table = connectivityT8.AEC{1,3};  
+channel_connect = {'Cz', 'C4', 'C3', 'T7'};
+channel_table = connectivityT8.corr{1,3};  
 
 for ch = 1:length(channel_connect)
     channel_name = channel_connect(ch);
@@ -312,6 +275,43 @@ for ch = 1:length(channel_connect)
         'Labels', {'Group FND', 'Group Epilepsy', ' Group Syncope'}, 'Whisker', 1.5);
     ylabel('Mean Alpha Frequency');
     title(sprintf('Distribution alphaband connectivity of T8-%s - Mann-Whitney U Test', channel_connect{ch}));
+    grid on
+    hold off;
+end
+
+%% (3.2) Plot the connectivity P10
+% Name the channel you want the boxplot of 
+channel_connect = {'Cz', 'C4', 'C3', 'P9'};
+channel_table = connectivityP10.corr{1,3};  
+
+for ch = 1:length(channel_connect)
+    channel_name = channel_connect(ch);
+    channel_index = find(strcmp(channel_table(:,2), channel_name));
+    if isempty(channel_index)
+        error('Channel not found.');
+    end
+    
+    channel_data_connect_gr1 = [];
+    channel_data_connect_gr2 = [];
+    channel_data_connect_gr3 = [];
+    for subj = 1:length(P10connect_gr1)
+        channel_data_connect_gr1 = [channel_data_connect_gr1; P10connect_gr1{subj,1}{channel_index,3}];  % For group 1
+    end
+    for subj = 1:length(P10connect_gr2)
+        channel_data_connect_gr2 = [channel_data_connect_gr2; P10connect_gr2{subj,1}{channel_index,3}];  % For group 2
+    end
+    for subj = 1:length(P10connect_gr3)
+        channel_data_connect_gr3 = [channel_data_connect_gr3; P10connect_gr3{subj,1}{channel_index,3}];  % For group 3
+    end
+    
+    figure;
+    hold on;
+    % Boxplot showing the distribution for both groups (set names in labels if relevant
+    boxplot([channel_data_connect_gr1; channel_data_connect_gr2; channel_data_connect_gr3], ...
+        [ones(num_P10connect_gr1, 1); 2*ones(num_P10connect_gr2, 1); 3*ones(num_P10connect_gr3, 1)], ...
+        'Labels', {'Group FND', 'Group Epilepsy', ' Group Syncope'}, 'Whisker', 1.5);
+    ylabel('Mean Alpha Frequency');
+    title(sprintf('Distribution alphaband connectivity of P10-%s - Mann-Whitney U Test', channel_connect{ch}));
     grid on
     hold off;
 end
@@ -378,13 +378,11 @@ clim([-1.5 1.5]);
 % Clear unnecessary variables
 clear data data1 data2 cfg variable1 variable2 var1 var2 powerband 
 
-%% (4.2) Power per group
+%% (4.2) Connectivity P10-corr
 % Set for which powerband you want the figures
 powerband = 'alpha';
 var1 = [powerband, '_data_select(1)'];
-var2 = [powerband, '_groupanalysis'];
 variable1 = eval(var1);
-variable2 = eval(var2);
 
 % Configure the layout for plotting
 cfg = [];
@@ -397,42 +395,99 @@ cfg.showoutline = 'yes';  % Show outline of the head
 % Alpha power FND
 data = []; 
 data.label = variable1.sub_event(1).ch; 
-data.avg = variable2.groupmean_alpha{3,2}; 
+data.avg = cell2mat(connectivityP10.groupcorr.FND(:,3)); 
 data.dimord = 'chan_time'; 
 data.time = 1; 
 
 % Alpha power Epilepsy
 data1 = []; 
 data1.label = variable1.sub_event(1).ch; 
-data1.avg = variable2.groupmean_alpha{1,2}; 
+data1.avg = cell2mat(connectivityP10.groupcorr.Epilepsy(:,3)); 
 data1.dimord = 'chan_time';  
 data1.time = 1; 
 
 % Alpha power Syncope
 data2 = []; 
 data2.label = variable1.sub_event(1).ch; 
-data2.avg = variable2.groupmean_alpha{2,2}; 
+data2.avg = cell2mat(connectivityP10.groupcorr.Syncope(:,3)); 
 data2.dimord = 'chan_time';  
 data2.time = 1; 
 
 % Plot FND vs Epilepsy
 figure(1)
 ft_topoplotER(cfg, data);
-title(sprintf(' %s band power, FND', powerband))
-clim([0 4000])
+title(sprintf(' %s band connectivity Corr P10, FND', powerband))
+clim([0 1])
 
 % Plot FND vs Syncope
 figure(2)
 ft_topoplotER(cfg, data1);
-title(sprintf(' %s band power, Epilepsy', powerband))
-clim([0 4000])
+title(sprintf(' %s band connectivity Corr P10, Epilepsy', powerband))
+clim([0 1])
 
 % Plot Epilepsy vs Syncope
 figure(3)
 ft_topoplotER(cfg, data2);
-title(sprintf(' %s band power, Syncope', powerband))
-clim([0 4000])
+title(sprintf(' %s band connectivity Corr P10, Syncope', powerband))
+clim([0 1])
 
 % Clear unnecessary variables
-clear data data1 data2 cfg variable1 variable2 var1 var2 powerband 
+clear data data1 data2 cfg variable1 var1 powerband 
+
+%% (4.2) Connectivity T8-corr
+% Set for which powerband you want the figures
+powerband = 'alpha';
+var1 = [powerband, '_data_select(1)'];
+variable1 = eval(var1);
+
+% Configure the layout for plotting
+cfg = [];
+cfg.layout = 'EEG1020'; 
+cfg.zlim = 'maxabs'; 
+cfg.colorbar = 'yes'; 
+cfg.parameter = 'avg'; 
+cfg.showoutline = 'yes';  % Show outline of the head
+
+% Alpha power FND
+data = []; 
+data.label = variable1.sub_event(1).ch; 
+data.avg = cell2mat(connectivityT8.groupcorr.FND(:,3)); 
+data.dimord = 'chan_time'; 
+data.time = 1; 
+
+% Alpha power Epilepsy
+data1 = []; 
+data1.label = variable1.sub_event(1).ch; 
+data1.avg = cell2mat(connectivityT8.groupcorr.Epilepsy(:,3)); 
+data1.dimord = 'chan_time';  
+data1.time = 1; 
+
+% Alpha power Syncope
+data2 = []; 
+data2.label = variable1.sub_event(1).ch; 
+data2.avg = cell2mat(connectivityT8.groupcorr.Syncope(:,3)); 
+data2.dimord = 'chan_time';  
+data2.time = 1; 
+
+% Plot FND vs Epilepsy
+figure(1)
+ft_topoplotER(cfg, data);
+title(sprintf(' %s band connectivity Corr T8, FND', powerband))
+% clim([0 4000])
+
+% Plot FND vs Syncope
+figure(2)
+ft_topoplotER(cfg, data1);
+title(sprintf(' %s band connectivity Corr T8, Epilepsy', powerband))
+% clim([0 4000])
+
+% Plot Epilepsy vs Syncope
+figure(3)
+ft_topoplotER(cfg, data2);
+title(sprintf(' %s band connectivity Corr T8, Syncope', powerband))
+% clim([0 4000])
+
+% Clear unnecessary variables
+clear data data1 data2 cfg variable1 var1 powerband 
+
 

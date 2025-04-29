@@ -66,27 +66,37 @@ groupanalysis.FNDsyncope = eeg_grouppower(data_select, (['mean_', powerband]), '
 groupanalysis.epilepsysyncope = eeg_grouppower(data_select, (['mean_', powerband]), 'relative', {{'epilepsy', 'syncope'}});
 
 %% (4) Performing Connectivity analysis 
-connectivityP10.AEC = [
-eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'AEC', {'P10'});
-eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'AEC', {'P10'});
-eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'AEC', {'P10'});
-];
-connectivityT8.AEC = [
-eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'AEC', {'T8'});
-eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'AEC', {'T8'});
-eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'AEC', {'T8'});
-];
+% Connectivity of P10
 connectivityP10.corr = [
 eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'corr', {'P10'});
 eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'corr', {'P10'});
 eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'corr', {'P10'});
 ];
+connectivityP10.groupcorr.FND = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'groupcorr', {'P10'});
+];
+connectivityP10.groupcorr.Epilepsy = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'Epilepsy', 'groupcorr', {'P10'});
+];
+connectivityP10.groupcorr.Syncope = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'Syncope', 'groupcorr', {'P10'});
+];
+
+% Connectivity of T8
 connectivityT8.corr = [
 eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'corr', {'T8'});
 eeg_connectivity(data_select, ([powerband, '_band']), 'epilepsy', 'corr', {'T8'});
 eeg_connectivity(data_select, ([powerband, '_band']), 'syncope', 'corr', {'T8'});
 ];
-
+connectivityT8.groupcorr.FND = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'FND', 'groupcorr', {'T8'});
+];
+connectivityT8.groupcorr.Epilepsy = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'Epilepsy', 'groupcorr', {'T8'});
+];
+connectivityT8.groupcorr.Syncope = [
+eeg_connectivity(data_select, ([powerband, '_band']), 'Syncope', 'groupcorr', {'T8'});
+];
 
 
 

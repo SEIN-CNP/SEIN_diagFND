@@ -1,6 +1,6 @@
 %% Plotting EEG from dataBase (BIDS) 
 
-function eeg_plot(eegdata, subjects, channels, event, timeframe)
+function eeg_plot(eegdata, dataset, subjects, channels, event, timeframe)
 
  % INPUTS:
 %   eegdata:      The dataBase.mat file composed with diagFND01_loadEEGdata.m, 
@@ -20,10 +20,10 @@ function eeg_plot(eegdata, subjects, channels, event, timeframe)
 %   A single figure per subject displaying the EEG plots for the selected channels and/or events.
 
 % Set default empty arrays for missing inputs 
-    if nargin < 5, timeframe = []; end
-    if nargin < 4, event = []; end
-    if nargin < 3, channels = []; end
-    if nargin < 2, subjects = []; end
+    if nargin < 6, timeframe = []; end
+    if nargin < 5, event = []; end
+    if nargin < 4, channels = []; end
+    if nargin < 3, subjects = []; end
 
 % Get selected data based on the subjects in the input 
 if isempty(subjects)
@@ -33,7 +33,7 @@ end
 % Plot for every subject in a individual figure
 for subj = 1:length(subjects)
     subject = eegdata(subjects(subj));
-    eeg_data = subject.data; 
+    eeg_data = subject.(dataset); 
     Fs = subject.eeg_header.Fs; 
     [~, nSamples] = size(eeg_data); 
     
