@@ -38,39 +38,68 @@ for ch = 1:num_channels
     % For Group1 (FND) vs Group2 (Epilepsy)
     [p_value12, ~, stats12] = ranksum(data_P10connect_gr1, data_P10connect_gr2);
     U_statistic12_fnd_conn = stats12.ranksum - (num_P10connect_gr1*(num_P10connect_gr1+1))/2;
-    U_statistic12_epi_conn = num_P10connect_gr1*num_P10connect_gr2 - U_statistic12_fnd_conn;
-    % Store the results for each channel
+    U_statistic12_epi_conn = num_P10connect_gr1*num_P10connect_gr2 - U_statistic12_fnd_conn;    
+    % Compute medians and IQRs
+    median_fnd = median(data_P10connect_gr1);
+    q1_fnd = prctile(data_P10connect_gr1, 25);
+    q3_fnd = prctile(data_P10connect_gr1, 75);
+    iqr_fnd = q3_fnd - q1_fnd;    
+    median_epi = median(data_P10connect_gr2);
+    q1_epi = prctile(data_P10connect_gr2, 25);
+    q3_epi = prctile(data_P10connect_gr2, 75);
+    iqr_epi = q3_epi - q1_epi;    
+    % Store the results
     stat_results.P10connectFNDvsEpi(ch).channel = connectivityP10.corr{1,3}{ch,2};
     stat_results.P10connectFNDvsEpi(ch).p_value = p_value12;
     stat_results.P10connectFNDvsEpi(ch).rank_sum_statistic = stats12.ranksum; 
     stat_results.P10connectFNDvsEpi(ch).U_statistic_FND = U_statistic12_fnd_conn; 
-    stat_results.P10connectFNDvsEpi(ch).U_statistic_Epi = U_statistic12_epi_conn; 
-
+    stat_results.P10connectFNDvsEpi(ch).U_statistic_Epi = U_statistic12_epi_conn;
+    stat_results.P10connectFNDvsEpi(ch).median_FND = median_fnd;
+    stat_results.P10connectFNDvsEpi(ch).iqr_FND = [q1_fnd, q3_fnd];
+    stat_results.P10connectFNDvsEpi(ch).median_Epi = median_epi;
+    stat_results.P10connectFNDvsEpi(ch).iqr_Epi = [q1_epi, q3_epi];
+    
     % For Group1 (FND) vs Group3 (Syncope)
     [p_value13, ~, stats13] = ranksum(data_P10connect_gr1, data_P10connect_gr3);
     U_statistic13_fnd_conn = stats13.ranksum - (num_P10connect_gr1*(num_P10connect_gr1+1))/2;
-    U_statistic13_syn_conn = num_P10connect_gr1*num_P10connect_gr3 - U_statistic13_fnd_conn;
-    % Store the results for each channel
+    U_statistic13_syn_conn = num_P10connect_gr1*num_P10connect_gr3 - U_statistic13_fnd_conn;    
+    % Medians and IQRs
+    median_syn = median(data_P10connect_gr3);
+    q1_syn = prctile(data_P10connect_gr3, 25);
+    q3_syn = prctile(data_P10connect_gr3, 75);
+    iqr_syn = q3_syn - q1_syn;    
+    % Store
     stat_results.P10connectFNDvsSyn(ch).channel = connectivityP10.corr{1,3}{ch,2};
     stat_results.P10connectFNDvsSyn(ch).p_value = p_value13;
     stat_results.P10connectFNDvsSyn(ch).rank_sum_statistic = stats13.ranksum; 
     stat_results.P10connectFNDvsSyn(ch).U_statistic_FND = U_statistic13_fnd_conn; 
-    stat_results.P10connectFNDvsSyn(ch).U_statistic_Syn = U_statistic13_syn_conn; 
-
+    stat_results.P10connectFNDvsSyn(ch).U_statistic_Syn = U_statistic13_syn_conn;
+    stat_results.P10connectFNDvsSyn(ch).median_FND = median_fnd;
+    stat_results.P10connectFNDvsSyn(ch).iqr_FND = [q1_fnd, q3_fnd];
+    stat_results.P10connectFNDvsSyn(ch).median_Syn = median_syn;
+    stat_results.P10connectFNDvsSyn(ch).iqr_Syn = [q1_syn, q3_syn];
+    
     % For Group2 (Epilepsy) vs Group3 (Syncope)
     [p_value23, ~, stats23] = ranksum(data_P10connect_gr2, data_P10connect_gr3);
     U_statistic23_epi_conn = stats23.ranksum - (num_P10connect_gr2*(num_P10connect_gr2+1))/2;
-    U_statistic23_syn_conn = num_P10connect_gr2*num_P10connect_gr3 - U_statistic23_epi_conn;
-    % Store the results for each channel
+    U_statistic23_syn_conn = num_P10connect_gr2*num_P10connect_gr3 - U_statistic23_epi_conn;   
+    % Store
     stat_results.P10connectEpivsSyn(ch).channel = connectivityP10.corr{1,3}{ch,2};
     stat_results.P10connectEpivsSyn(ch).p_value = p_value23;
     stat_results.P10connectEpivsSyn(ch).rank_sum_statistic = stats23.ranksum; 
     stat_results.P10connectEpivsSyn(ch).U_statistic_Epi = U_statistic23_epi_conn; 
-    stat_results.P10connectEpivsSyn(ch).U_statistic_Syn = U_statistic23_syn_conn; 
+    stat_results.P10connectEpivsSyn(ch).U_statistic_Syn = U_statistic23_syn_conn;
+    stat_results.P10connectEpivsSyn(ch).median_Epi = median_epi;
+    stat_results.P10connectEpivsSyn(ch).iqr_Epi = [q1_epi, q3_epi];
+    stat_results.P10connectEpivsSyn(ch).median_Syn = median_syn;
+    stat_results.P10connectEpivsSyn(ch).iqr_Syn = [q1_syn, q3_syn];
+
 end
 
 % Clear unwanted data from workspace 
-clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12 
+clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12 q1_epi q1_fnd q1_syn q3_epi ...
+q3_fnd q3_syn U_statistic12_epi_conn U_statistic12_fnd_conn U_statistic13_fnd_conn U_statistic13_syn_conn ...
+U_statistic23_epi_conn U_statistic23_syn_conn iqr_syn iqr_fnd iqr_epi median_epi median_fnd median_syn
 
 %% (1.2) Connectivity T8
 % Load for the connectivity
@@ -108,38 +137,64 @@ for ch = 1:num_channels
     [p_value12, ~, stats12] = ranksum(data_T8connect_gr1, data_T8connect_gr2);
     U_statistic12_fnd_conn = stats12.ranksum - (num_T8connect_gr1*(num_T8connect_gr1+1))/2;
     U_statistic12_epi_conn = num_T8connect_gr1*num_T8connect_gr2 - U_statistic12_fnd_conn;
-    % Store the results for each channel
+    % Compute medians and IQRs
+    median_fnd = median(data_T8connect_gr1);
+    q1_fnd = prctile(data_T8connect_gr1, 25);
+    q3_fnd = prctile(data_T8connect_gr1, 75);
+    median_epi = median(data_T8connect_gr2);
+    q1_epi = prctile(data_T8connect_gr2, 25);
+    q3_epi = prctile(data_T8connect_gr2, 75);    
+    % Store the results
     stat_results.T8connectFNDvsEpi(ch).channel = connectivityT8.corr{1,3}{ch,2};
     stat_results.T8connectFNDvsEpi(ch).p_value = p_value12;
     stat_results.T8connectFNDvsEpi(ch).rank_sum_statistic = stats12.ranksum; 
     stat_results.T8connectFNDvsEpi(ch).U_statistic_FND = U_statistic12_fnd_conn; 
-    stat_results.T8connectFNDvsEpi(ch).U_statistic_Epi = U_statistic12_epi_conn; 
-
+    stat_results.T8connectFNDvsEpi(ch).U_statistic_Epi = U_statistic12_epi_conn;
+    stat_results.T8connectFNDvsEpi(ch).median_FND = median_fnd;
+    stat_results.T8connectFNDvsEpi(ch).iqr_FND = [q1_fnd, q3_fnd];
+    stat_results.T8connectFNDvsEpi(ch).median_Epi = median_epi;
+    stat_results.T8connectFNDvsEpi(ch).iqr_Epi = [q1_epi, q3_epi];
+    
     % For Group1 (FND) vs Group3 (Syncope)
     [p_value13, ~, stats13] = ranksum(data_T8connect_gr1, data_T8connect_gr3);
     U_statistic13_fnd_conn = stats13.ranksum - (num_T8connect_gr1*(num_T8connect_gr1+1))/2;
-    U_statistic13_syn_conn = num_T8connect_gr1*num_T8connect_gr3 - U_statistic13_fnd_conn;
-    % Store the results for each channel
+    U_statistic13_syn_conn = num_T8connect_gr1*num_T8connect_gr3 - U_statistic13_fnd_conn;    
+    % Medians and IQRs
+    median_syn = median(data_T8connect_gr3);
+    q1_syn = prctile(data_T8connect_gr3, 25);
+    q3_syn = prctile(data_T8connect_gr3, 75);    
+    % Store
     stat_results.T8connectFNDvsSyn(ch).channel = connectivityT8.corr{1,3}{ch,2};
     stat_results.T8connectFNDvsSyn(ch).p_value = p_value13;
     stat_results.T8connectFNDvsSyn(ch).rank_sum_statistic = stats13.ranksum; 
     stat_results.T8connectFNDvsSyn(ch).U_statistic_FND = U_statistic13_fnd_conn; 
-    stat_results.T8connectFNDvsSyn(ch).U_statistic_Syn = U_statistic13_syn_conn; 
-
+    stat_results.T8connectFNDvsSyn(ch).U_statistic_Syn = U_statistic13_syn_conn;
+    stat_results.T8connectFNDvsSyn(ch).median_FND = median_fnd;
+    stat_results.T8connectFNDvsSyn(ch).iqr_FND = [q1_fnd, q3_fnd];
+    stat_results.T8connectFNDvsSyn(ch).median_Syn = median_syn;
+    stat_results.T8connectFNDvsSyn(ch).iqr_Syn = [q1_syn, q3_syn];
+    
     % For Group2 (Epilepsy) vs Group3 (Syncope)
     [p_value23, ~, stats23] = ranksum(data_T8connect_gr2, data_T8connect_gr3);
     U_statistic23_epi_conn = stats23.ranksum - (num_T8connect_gr2*(num_T8connect_gr2+1))/2;
-    U_statistic23_syn_conn = num_T8connect_gr2*num_T8connect_gr3 - U_statistic23_epi_conn;
-    % Store the results for each channel
+    U_statistic23_syn_conn = num_T8connect_gr2*num_T8connect_gr3 - U_statistic23_epi_conn;    
+    % Store
     stat_results.T8connectEpivsSyn(ch).channel = connectivityT8.corr{1,3}{ch,2};
     stat_results.T8connectEpivsSyn(ch).p_value = p_value23;
     stat_results.T8connectEpivsSyn(ch).rank_sum_statistic = stats23.ranksum; 
     stat_results.T8connectEpivsSyn(ch).U_statistic_Epi = U_statistic23_epi_conn; 
-    stat_results.T8connectEpivsSyn(ch).U_statistic_Syn = U_statistic23_syn_conn; 
+    stat_results.T8connectEpivsSyn(ch).U_statistic_Syn = U_statistic23_syn_conn;
+    stat_results.T8connectEpivsSyn(ch).median_Epi = median_epi;
+    stat_results.T8connectEpivsSyn(ch).iqr_Epi = [q1_epi, q3_epi];
+    stat_results.T8connectEpivsSyn(ch).median_Syn = median_syn;
+    stat_results.T8connectEpivsSyn(ch).iqr_Syn = [q1_syn, q3_syn];
+
 end
 
 % Clear unwanted data from workspace 
-clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12 
+clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12 q1_epi q1_fnd q1_syn q3_epi ...
+q3_fnd q3_syn U_statistic12_epi_conn U_statistic12_fnd_conn U_statistic13_fnd_conn U_statistic13_syn_conn ...
+U_statistic23_epi_conn U_statistic23_syn_conn iqr_syn iqr_fnd iqr_epi median_epi median_fnd median_syn
 
 %% (2) Mean frequency band powers between FND and epilepsy
 % Load for the mean alpha band
@@ -175,39 +230,65 @@ for ch = 1:num_channels
     % For Group1 (FND) vs Group2 (Epilepsy)
     [p_value12, ~, stats12] = ranksum(data_meanalpha_gr1, data_meanalpha_gr2);
     U_statistic12_fnd_mean = stats12.ranksum - (num_mean_gr1*(num_mean_gr1+1))/2;
-    U_statistic12_epi_mean = num_mean_gr1*num_mean_gr2 - U_statistic12_fnd_mean;
-    % Store the results for each channel
-    stat_results.meanFNDvsEpi(ch).channel = data_select(1).sub_event(1).ch{ch,1};
+    U_statistic12_epi_mean = num_mean_gr1*num_mean_gr2 - U_statistic12_fnd_mean;    
+    % Compute medians and IQRs
+    median_fnd = median(data_meanalpha_gr1);
+    q1_fnd = prctile(data_meanalpha_gr1, 25);
+    q3_fnd = prctile(data_meanalpha_gr1, 75);    
+    median_epi = median(data_meanalpha_gr2);
+    q1_epi = prctile(data_meanalpha_gr2, 25);
+    q3_epi = prctile(data_meanalpha_gr2, 75);    
+    % Store the results
+    stat_results.meanFNDvsEpi(ch).channel = connectivityT8.corr{1,3}{ch,2}; % AANPASSEN NOG
     stat_results.meanFNDvsEpi(ch).p_value = p_value12;
     stat_results.meanFNDvsEpi(ch).rank_sum_statistic = stats12.ranksum; 
     stat_results.meanFNDvsEpi(ch).U_statistic_FND = U_statistic12_fnd_mean; 
-    stat_results.meanFNDvsEpi(ch).U_statistic_Epi = U_statistic12_epi_mean; 
-
+    stat_results.meanFNDvsEpi(ch).U_statistic_Epi = U_statistic12_epi_mean;
+    stat_results.meanFNDvsEpi(ch).median_FND = median_fnd;
+    stat_results.meanFNDvsEpi(ch).iqr_FND = [q1_fnd, q3_fnd];
+    stat_results.meanFNDvsEpi(ch).median_Epi = median_epi;
+    stat_results.meanFNDvsEpi(ch).iqr_Epi = [q1_epi, q3_epi];
+    
     % For Group1 (FND) vs Group3 (Syncope)
     [p_value13, ~, stats13] = ranksum(data_meanalpha_gr1, data_meanalpha_gr3);
     U_statistic13_fnd_mean = stats13.ranksum - (num_mean_gr1*(num_mean_gr1+1))/2;
-    U_statistic13_syn_mean = num_mean_gr1*num_mean_gr3 - U_statistic13_fnd_mean;
-    % Store the results for each channel
-    stat_results.meanFNDvsSyn(ch).channel = data_select(1).sub_event(1).ch{ch,1};
+    U_statistic13_syn_mean = num_mean_gr1*num_mean_gr3 - U_statistic13_fnd_mean;    
+    % Medians and IQRs for Syncope
+    median_syn = median(data_meanalpha_gr3);
+    q1_syn = prctile(data_meanalpha_gr3, 25);
+    q3_syn = prctile(data_meanalpha_gr3, 75);    
+    % Store the results
+    stat_results.meanFNDvsSyn(ch).channel = connectivityT8.corr{1,3}{ch,2}; % AANPASSEN NOG
     stat_results.meanFNDvsSyn(ch).p_value = p_value13;
     stat_results.meanFNDvsSyn(ch).rank_sum_statistic = stats13.ranksum; 
     stat_results.meanFNDvsSyn(ch).U_statistic_FND = U_statistic13_fnd_mean; 
-    stat_results.meanFNDvsSyn(ch).U_statistic_Syn = U_statistic13_syn_mean; 
-
+    stat_results.meanFNDvsSyn(ch).U_statistic_Syn = U_statistic13_syn_mean;
+    stat_results.meanFNDvsSyn(ch).median_FND = median_fnd;
+    stat_results.meanFNDvsSyn(ch).iqr_FND = [q1_fnd, q3_fnd];
+    stat_results.meanFNDvsSyn(ch).median_Syn = median_syn;
+    stat_results.meanFNDvsSyn(ch).iqr_Syn = [q1_syn, q3_syn];
+    
     % For Group2 (Epilepsy) vs Group3 (Syncope)
     [p_value23, ~, stats23] = ranksum(data_meanalpha_gr2, data_meanalpha_gr3);
     U_statistic23_epi_mean = stats23.ranksum - (num_mean_gr2*(num_mean_gr2+1))/2;
-    U_statistic23_syn_mean = num_mean_gr2*num_mean_gr3 - U_statistic23_epi_mean;
-    % Store the results for each channel
-    stat_results.meanEpivsSyn(ch).channel = data_select(1).sub_event(1).ch{ch,1};
+    U_statistic23_syn_mean = num_mean_gr2*num_mean_gr3 - U_statistic23_epi_mean;   
+    % Store the results
+    stat_results.meanEpivsSyn(ch).channel = connectivityT8.corr{1,3}{ch,2}; % AANPASSEN NOG
     stat_results.meanEpivsSyn(ch).p_value = p_value23;
     stat_results.meanEpivsSyn(ch).rank_sum_statistic = stats23.ranksum; 
     stat_results.meanEpivsSyn(ch).U_statistic_Epi = U_statistic23_epi_mean; 
-    stat_results.meanEpivsSyn(ch).U_statistic_Syn = U_statistic23_syn_mean; 
+    stat_results.meanEpivsSyn(ch).U_statistic_Syn = U_statistic23_syn_mean;
+    stat_results.meanEpivsSyn(ch).median_Epi = median_epi;
+    stat_results.meanEpivsSyn(ch).iqr_Epi = [q1_epi, q3_epi];
+    stat_results.meanEpivsSyn(ch).median_Syn = median_syn;
+    stat_results.meanEpivsSyn(ch).iqr_Syn = [q1_syn, q3_syn];
+
 end
 
 % Clear unwanted data from workspace 
-clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12 
+clear subj stats23 p_value23 ch stats13 p_value13 stats12 p_value12 q1_epi q1_fnd q1_syn q3_epi ...
+q3_fnd q3_syn U_statistic12_epi_conn U_statistic12_fnd_conn U_statistic13_fnd_conn U_statistic13_syn_conn ...
+U_statistic23_epi_conn U_statistic23_syn_conn iqr_syn iqr_fnd iqr_epi median_epi median_fnd median_syn
 
 %% (3) Plot results for specific channel
 %% (3.1) Plot the alpha band activity
