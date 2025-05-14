@@ -77,8 +77,6 @@ nfft = 2^nextpow2(window_length);
                 'OverlapLength', overlap, ...
                 'FFTLength', nfft);
 
-freq_idx = (f >= freq_band(1) & f <= freq_band(2));
-
 % Further analysis based on the option given
 switch option
     case 'freqband'
@@ -103,7 +101,7 @@ switch option
             time_idx = (floor(t) == sec);  
             if any(time_idx)
                 for ch = 1:num_channels
-                    power_sec = sum(abs(s(freq_idx,time_idx,ch)).^2, 'all')/Fs;  
+                    power_sec = sum(abs(s(:,time_idx,ch)).^2, 'all');  
                     outcome(ch, sec) = power_sec;
                 end
             end
@@ -120,7 +118,7 @@ switch option
             for sec = 1:num_seconds
                 time_idx = (floor(t) == sec);  
                 if any(time_idx)
-                   power_sec(sec) = sum(abs(s(freq_idx,time_idx,ch)).^2, 'all')/Fs;
+                   power_sec(sec) = sum(abs(s(:,time_idx,ch)).^2, 'all');
                 end
             end
             outcome{ch} = median(power_sec);  % Store mean power/second for each channel
