@@ -3,7 +3,7 @@
 function outcome = eeg_freqanalysis(metadata, frequency, option)
 
  % INPUTS:
-%   data:       The pathway to the array containing the eegdata of a
+%   metadata:   The pathway to the array containing the eegdata of a
 %               specific subject and/or event. This needs to be set before
 %               running the function: 
 %                >> Directly after loading: load(fullfile(myDataPath.proj_diroutput,'dataBase.mat')),
@@ -21,8 +21,9 @@ function outcome = eeg_freqanalysis(metadata, frequency, option)
 %               custom freq   = e.g. [1 40] for 1-40 Hz. 
 %   option:     Different option for outputs of the frequency analysis:
 %               'totalpower'  = the total power per channel of the total timeframe
-%               'power/sec'   = for every channel per second the total power. 
+%               'power/sec'   = for every channel per second the mean power. 
 %               'meanpower'   = mean power per second per channel. 
+%               'freqband'    = EEG signal band filtered for selected frequency
 
  % OUTPUT:
 % Table with the outcomes. The rows are the channels in the data that is
@@ -33,27 +34,26 @@ function outcome = eeg_freqanalysis(metadata, frequency, option)
 % Getting the fixed values
 eegdata = metadata.data;
 Fs = metadata.eeg_header.Fs;
-channels = 1:length(metadata.ch);
 num_channels = length(metadata.ch);
 
 % Choosing the frequency band for analysis
 if ischar(frequency) || isstring(frequency)
     switch frequency
-        case 'alpha'
-            freq_band = [8 12];
-            window_length = Fs * 0.5;
-        case 'beta'
-            freq_band = [13 30];
-            window_length = Fs * 0.5;
-        case 'gamma'
-            freq_band = [30 100];
-            window_length = Fs * 0.1;
         case 'delta'
-            freq_band = [0.5 4];
+            freq_band = [1 4];
             window_length = Fs * 2;
         case 'theta'
-            freq_band = [4 7];
+            freq_band = [4 8];
             window_length = Fs * 2; 
+        case 'alpha'
+            freq_band = [8 13];
+            window_length = Fs * 0.5;
+        case 'beta'
+            freq_band = [13 25];
+            window_length = Fs * 0.5;
+        case 'gamma'
+            freq_band = [25 45];
+            window_length = Fs * 0.25;
         otherwise 
             error('Invalid band name. Use: alpha, beta, gamma, delta or theta.');
     end
@@ -64,60 +64,74 @@ else
     error('Invalid frequency input. Provide a band name or a numeric range.');
 end
 
-% Filter the frequency band 
+% Filter the selected frequency band 
 outcome = [];
+[b, a] = butter(4, freq_band/(Fs/2), 'bandpass');
+eeg_filt = filtfilt(b, a, eegdata');
 
-for ch = 1:num_channels
-    [b, a] = butter(4, freq_band/(Fs/2), 'bandpass');
-    eeg_filt = filtfilt(b, a, eegdata(ch,:));
-    
-    % Performing the STFT
-    overlap = round(0.5 * window_length);
-    nfft = 2^nextpow2(window_length);
-    [s, f, t] = stft(eeg_filt, Fs, ...
-                    'Window', hann(window_length), ...
-                    'OverlapLength', overlap, ...
-                    'FFTLength', nfft);
+% Performing the STFT
+overlap = round(0.5 * window_length);
+nfft = 2^nextpow2(window_length);
+[s, f, t] = stft(eeg_filt, Fs, ...
+                'Window', hann(window_length), ...
+                'OverlapLength', overlap, ...
+                'FFTLength', nfft);
 
-    % Further analysis based on the option given
-    freq_idx = (f >= freq_band(1) & f <= freq_band(2));  
-    switch option
-        case 'totalpower'
-            % Sum of total power across the frequency band 
+freq_idx = (f >= freq_band(1) & f <= freq_band(2));
+
+% Further analysis based on the option given
+switch option
+    case 'freqband'
+        outcome = eeg_filt';
+    case 'totalpower'
+        % Sum of total power across the frequency band 
+        for ch = 1:num_channels
             if isempty(outcome)
-                outcome = zeros(num_channels, 1);  
+                outcome = cell(num_channels, 1);  
             end
-            outcome(ch) = sum(sum(abs(s(freq_idx, :)).^2, 1)); 
+            power_matrix = abs(s(:,:,ch)).^2;
+            outcome{ch} = sum(power_matrix(:)); 
+        end
 
-        case 'power/sec'
-            % The (mean) power per second over the entire timeframe
-            num_seconds = ceil(max(t));  
-            if isempty(outcome)
-                outcome = zeros(num_channels, num_seconds);  % Allocate for all channels
-            end
-            power_sec = zeros(num_seconds, 1);  % Temporary variable for power per second
-            for sec = 1:num_seconds
-                time_idx = (t >= sec - 1) & (t < sec);  
-                if any(time_idx)
-                    power_sec(sec) = mean(sum(abs(s(freq_idx, time_idx)).^2, 1));  
+    case 'power/sec'
+        % The (mean) power per second over the entire timeframe
+        num_seconds = ceil(max(t));  
+        if isempty(outcome)
+            outcome = zeros(num_channels, num_seconds);  % Allocate for all channels
+        end
+        for sec = 1:num_seconds
+            time_idx = (floor(t) == sec);  
+            if any(time_idx)
+                for ch = 1:num_channels
+                    power_sec = sum(abs(s(freq_idx,time_idx,ch)).^2, 'all')/Fs;  
+                    outcome(ch, sec) = power_sec;
                 end
             end
-            outcome(ch, :) = power_sec';  % Store per second power for each channel
-            
-        case 'meanpower'
-            % The mean power per channel, calculated by averaging the mean per second
-            num_seconds = ceil(max(t));  
-            power_sec = zeros(num_seconds, 1);  
+        end
+        
+    case 'meanpower'
+        % The mean power per channel, calculated by averaging the mean per second
+        num_seconds = ceil(max(t));  
+        if isempty(outcome)
+            outcome = cell(num_channels, 1);  % Allocate for all channels
+        end
+        for ch = 1:num_channels
+            power_sec = zeros(1, num_seconds); 
             for sec = 1:num_seconds
-                time_idx = (t >= sec - 1) & (t < sec);  
+                time_idx = (floor(t) == sec);  
                 if any(time_idx)
-                    power_sec(sec) = mean(sum(abs(s(freq_idx, time_idx)).^2, 1));  
+                   power_sec(sec) = sum(abs(s(freq_idx,time_idx,ch)).^2, 'all')/Fs;
                 end
             end
-            outcome(ch, :) = mean(power_sec);  % Mean power per second for each channel
-        otherwise 
-            error('Invalid option. Use: totalpower, meanpower, or power/sec.');
-    end
+            outcome{ch} = median(power_sec);  % Store mean power/second for each channel
+        end
+
+    otherwise 
+        error('Invalid option. Use: freqband, totalpower, meanpower, or power/sec.');
 end
 
-end 
+
+end
+
+
+
